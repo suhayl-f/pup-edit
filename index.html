@@ -84,7 +84,7 @@
     try { localStorage.setItem('pup_topic', t); } catch (e) {}
 
     try {
-      const r = await fetch('https://ntfy.sh' + encodeURIComponent(t), {
+      const r = await fetch('https://ntfy.sh/' + encodeURIComponent(t), {
         method: 'POST',
         body: message
       });
