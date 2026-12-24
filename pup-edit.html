@@ -1,0 +1,95 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PixelPup - Customize Your Pup</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #141824; color: #f5f0e8; max-width: 440px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  p.sub { color: #9aa4bd; margin: 0 0 20px; font-size: 14px; }
+  .card { background: #1f2536; border-radius: 14px; padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,.3); margin-bottom: 16px; }
+  label { display: block; font-size: 13px; color: #b8c2db; margin: 12px 0 4px; }
+  input, select { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #353f59; background: #111520; color: #fff; font-size: 16px; }
+  button { width: 100%; margin-top: 18px; padding: 12px; border: none; border-radius: 10px; background: #ff7aa8; color: #141824; font-weight: 700; font-size: 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+  <h1>Customize Your Pup</h1>
+  <p class="sub">Pick your plant, rug, collar, food bowl, and hat.</p>
+  <div class="card">
+    <label>Secret topic</label>
+    <input id="topic" placeholder="same as NTFY_TOPIC on the pup" autocapitalize="off" autocorrect="off">
+  </div>
+  <div class="card">
+    <label>Puppy Name</label>
+    <input id="n" maxlength="12" placeholder="Puppy name">
+    <label>Plant</label>
+    <select id="plt">
+      <option value="0">Leafy plant</option>
+      <option value="1">Cactus</option>
+      <option value="2">Flowers</option>
+      <option value="3">No plant</option>
+    </select>
+    <label>Rug</label>
+    <select id="rug">
+      <option value="0">Berry Rose</option>
+      <option value="1">Ocean Blue</option>
+      <option value="2">Forest Green</option>
+      <option value="3">Sunset Orange</option>
+      <option value="4">Grape Purple</option>
+      <option value="5">No rug</option>
+    </select>
+    <label>Collar</label>
+    <select id="col">
+      <option value="0">Red</option>
+      <option value="1">Blue</option>
+      <option value="2">Green</option>
+      <option value="3">Purple</option>
+      <option value="4">Pink</option>
+      <option value="5">No collar</option>
+    </select>
+    <label>Food Bowl</label>
+    <select id="bwl">
+      <option value="0">Classic Blue</option>
+      <option value="1">Pink</option>
+      <option value="2">Mint Green</option>
+      <option value="3">Terracotta</option>
+      <option value="4">Gold</option>
+    </select>
+    <label>Hat</label>
+    <select id="hat">
+      <option value="0">Holiday (automatic)</option>
+      <option value="1">No hat</option>
+      <option value="2">Party hat</option>
+      <option value="3">Santa hat</option>
+      <option value="4">Crown</option>
+      <option value="5">Beanie</option>
+      <option value="6">Cap</option>
+      <option value="7">Bow</option>
+      <option value="8">Glasses</option>
+    </select>
+    <button onclick="saveLook()">Save Look</button>
+  </div>
+<script>
+  const topicEl = document.getElementById('topic');
+  try { topicEl.value = localStorage.getItem('pup_topic') || ''; } catch (e) {}
+  function send(message, tags) {
+    const t = topicEl.value.trim();
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(t)) { alert('Enter your secret topic (letters, numbers, - and _ only).'); return Promise.resolve(false); }
+    try { localStorage.setItem('pup_topic', t); } catch (e) {}
+    const url = 'https://ntfy.sh/' + t + (tags ? '?tags=' + tags : '');
+    return fetch(url, { method: 'POST', body: message })
+      .then(r => { if (!r.ok) throw new Error(); return true; })
+      .catch(() => { alert('Could not send. Check your internet connection and try again.'); return false; });
+  }
+  function saveLook() {
+    const v = id => document.getElementById(id).value;
+    let msg = '!style ' + ['plt', 'rug', 'col', 'bwl', 'hat'].map(k => k + '=' + v(k)).join(' ');
+    const name = v('n').trim();
+    if (name) msg += ' name=' + name;
+    send(msg).then(ok => { if (ok) alert('Sent! Your puppy updates within about a minute.'); });
+  }
+</script>
+</body>
+</html>
