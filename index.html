@@ -69,13 +69,13 @@
       <option value="7">Bow</option>
       <option value="8">Glasses</option>
     </select>
-    <button onclick="saveLook()">Save Look</button>
+    <button type="button" onclick="saveLook()">Save Look</button>
   </div>
 <script>
   const topicEl = document.getElementById('topic');
   try { topicEl.value = localStorage.getItem('pup_topic') || ''; } catch (e) {}
 
-  async function send(message, tags) {
+  async function send(message) {
     const t = topicEl.value.trim();
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(t)) {
       alert('Enter your secret topic (letters, numbers, - and _ only).');
@@ -83,22 +83,18 @@
     }
     try { localStorage.setItem('pup_topic', t); } catch (e) {}
 
-    const payload = { topic: t, message: message };
-    if (tags && tags !== 'none') payload.tags = [tags];
-
     try {
-      const r = await fetch('https://ntfy.sh', {
+      const r = await fetch('https://ntfy.sh' + encodeURIComponent(t), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: message
       });
       if (!r.ok) {
-        alert('ntfy.sh returned error ' + r.status + '. Try a different secret topic name!');
+        alert('ntfy.sh returned error ' + r.status + '. Try a longer secret topic name!');
         return false;
       }
       return true;
     } catch (err) {
-      alert('Browser blocked the request (' + err.message + '). Check if an ad-blocker or Brave Shields is blocking ntfy.sh.');
+      alert('Network blocked (' + err.message + '). Try switching between Wi-Fi and mobile data to test.');
       return false;
     }
   }
