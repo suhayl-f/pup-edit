@@ -113,10 +113,15 @@ function saveTopic() {
 }
 function changeTopic() { try { localStorage.removeItem(KEY); } catch (e) {} topic = ''; history.replaceState(null, '', location.pathname); loadTopic(); }
 
-async function publish(message) {
-  const body = { topic: topic, message: message };
-  const res = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify(body) });
-  if (!res.ok) throw new Error('HTTP ' + res.status);
+async function publish(message, tags) {
+  let url = 'https://ntfy.sh/' + encodeURIComponent(topic);
+  if (tags && tags.length && tags[0] !== 'none') url += '?tags=' + encodeURIComponent(tags[0]);
+  await fetch(url, {
+    method: 'POST',
+    mode: 'no-cors',
+    referrerPolicy: 'no-referrer',
+    body: message
+  });
 }
 function say(msg, ok) { const s = $('status'); s.textContent = msg; s.className = ok ? 'ok' : 'bad'; }
 
